@@ -48,6 +48,9 @@ nav button.on{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
 .pc .yr{font-size:14mm;line-height:1;font-weight:var(--yw,800);font-style:var(--ys,normal);color:var(--acc,#000)}
 .pc .tt{font-size:4mm;line-height:1.2;font-weight:700;margin-top:3mm}
 .pc .ar{font-size:3.4mm;line-height:1.2;margin-top:1.5mm;color:var(--mut,#333)}
+.pc.title-big .yr{font-size:4mm;line-height:1.2;font-style:normal;margin-top:1.5mm}
+.pc.title-big .tt{font-size:10.5mm;line-height:.95;font-weight:800;margin:0 0 2mm;max-width:48mm;overflow-wrap:anywhere}
+.pc.title-big .ar{font-size:3.4mm}
 .pc.e{border:0;background:none}.pc.e::before,.pc.e::after{content:none}
 @media print{
   #app,nav{display:none!important}#print{display:block}html,body{background:#fff!important}
@@ -95,6 +98,10 @@ nav button.on{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
   <div class="box">
     <h3 style="margin-top:0">🎨 Kartendesign</h3>
     <div class="row"><select id="thSel"></select><select id="thVar"></select></div>
+    <div class="row"><select id="printMode" aria-label="Große Darstellung auf der Rückseite">
+      <option value="year">Jahr groß anzeigen</option>
+      <option value="title">Titel groß anzeigen</option>
+    </select></div>
     <div id="thPrev"></div>
     <p class="mut">Vorschau: Vorderseite und Rückseite. Beim Drucken „Hintergrundgrafiken“ aktivieren, falls der Browser die Farben weglässt.</p>
   </div>
@@ -12654,13 +12661,14 @@ const VARIANTS={eco:'Einfach · SW, wenig Tinte',pro:'Professionell · Farbe'};
 let sel=load('hcTheme',{});
 if(!THEMES[sel.t])sel.t=Object.keys(THEMES)[0];
 if(!VARIANTS[sel.v])sel.v='pro';
+let printMode=store.get('hcPrintMode')==='title'?'title':'year';
 const themeStyle=()=>Object.entries(THEMES[sel.t][sel.v]).map(([k,v])=>`--${k}:${v}`).join(';');
 
 /* ---------- Karten drucken ---------- */
 const payload=s=>'HX1|'+[s.t,s.a,s.y].map(x=>encodeURIComponent(x)).join('|');
 function qrSvg(s){const q=qrcode(0,'M');q.addData(payload(s));q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}
 const cardFront=s=>s?`<div class="pc" style="${esc(themeStyle())}"><i class="fr"></i><div class="qr">${qrSvg(s)}</div></div>`:'<div class="pc e"></div>';
-const cardBack=s=>s?`<div class="pc" style="${esc(themeStyle())}"><i class="fr"></i><div class="yr">${esc(s.y)}</div><div class="tt">${esc(s.t)}</div><div class="ar">${esc(s.a)}</div></div>`:'<div class="pc e"></div>';
+const cardBack=s=>s?`<div class="pc${printMode==='title'?' title-big':''}" style="${esc(themeStyle())}"><i class="fr"></i>${printMode==='title'?`<div class="tt">${esc(s.t)}</div><div class="yr">${esc(s.y)}</div><div class="ar">${esc(s.a)}</div>`:`<div class="yr">${esc(s.y)}</div><div class="tt">${esc(s.t)}</div><div class="ar">${esc(s.a)}</div>`}</div>`:'<div class="pc e"></div>';
 function printDeck(n){
   const songs=parseList(decks[n]).filter(s=>s.y),COLS=3,PER=12;let h='';
   for(let i=0;i<songs.length;i+=PER){const ch=songs.slice(i,i+PER);
@@ -12675,8 +12683,10 @@ function initThemes(){
   $('thSel').innerHTML=Object.entries(THEMES).map(([k,t])=>`<option value="${k}">${esc(t.name)}</option>`).join('');
   $('thVar').innerHTML=Object.entries(VARIANTS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
   $('thSel').value=sel.t;$('thVar').value=sel.v;
+  $('printMode').value=printMode;
   const ch=()=>{sel={t:$('thSel').value,v:$('thVar').value};store.set('hcTheme',JSON.stringify(sel));renderPrev()};
-  $('thSel').onchange=ch;$('thVar').onchange=ch;renderPrev()}
+  const modeChange=()=>{printMode=$('printMode').value;store.set('hcPrintMode',printMode);renderPrev()};
+  $('thSel').onchange=ch;$('thVar').onchange=ch;$('printMode').onchange=modeChange;renderPrev()}
 initThemes();
 </script>
 </body>
