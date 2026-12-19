@@ -49,7 +49,7 @@ nav button.on{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
 .pc .tt{font-size:4mm;line-height:1.2;font-weight:700;margin-top:3mm}
 .pc .ar{font-size:3.4mm;line-height:1.2;margin-top:1.5mm;color:var(--mut,#333)}
 .pc.title-big .yr{font-size:4mm;line-height:1.2;font-style:normal;margin-top:1.5mm}
-.pc.title-big .tt{font-size:10.5mm;line-height:.95;font-weight:800;margin:0 0 2mm;max-width:48mm;overflow-wrap:anywhere}
+.pc.title-big .tt{font-size:var(--tts,5.5mm);line-height:1.05;font-weight:800;margin:0 0 2mm;width:48mm;max-height:none;overflow:visible;overflow-wrap:normal;word-break:normal;hyphens:none}
 .pc.title-big .ar{font-size:3.4mm}
 .pc.e{border:0;background:none}.pc.e::before,.pc.e::after{content:none}
 @media print{
@@ -12667,8 +12667,28 @@ const themeStyle=()=>Object.entries(THEMES[sel.t][sel.v]).map(([k,v])=>`--${k}:$
 /* ---------- Karten drucken ---------- */
 const payload=s=>'HX1|'+[s.t,s.a,s.y].map(x=>encodeURIComponent(x)).join('|');
 function qrSvg(s){const q=qrcode(0,'M');q.addData(payload(s));q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}
+function titleFontSize(s){
+  const title=(s.t||'').trim();
+  if(!title)return 5.5;
+  const mm=96/25.4,width=48*mm,height=22*mm;
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  for(let size=5.5*mm;size>=1*mm;size-=0.1*mm){
+    ctx.font=`800 ${size}px Arial`;
+    const words=title.split(/\s+/),lines=[];let line='';
+    for(const word of words){
+      if(ctx.measureText(word).width>width)line=null;
+      const candidate=line?line+' '+word:word;
+      if(ctx.measureText(candidate).width<=width)line=candidate;
+      else{if(line)lines.push(line);line=word}
+    }
+    if(line)lines.push(line);
+    const noWordExceeds=words.every(word=>ctx.measureText(word).width<=width);
+    if(noWordExceeds&&lines.length*size*1.05<=height)return Math.max(1,Math.round(size/mm*10)/10);
+  }
+  return 1;
+}
 const cardFront=s=>s?`<div class="pc" style="${esc(themeStyle())}"><i class="fr"></i><div class="qr">${qrSvg(s)}</div></div>`:'<div class="pc e"></div>';
-const cardBack=s=>s?`<div class="pc${printMode==='title'?' title-big':''}" style="${esc(themeStyle())}"><i class="fr"></i>${printMode==='title'?`<div class="tt">${esc(s.t)}</div><div class="yr">${esc(s.y)}</div><div class="ar">${esc(s.a)}</div>`:`<div class="yr">${esc(s.y)}</div><div class="tt">${esc(s.t)}</div><div class="ar">${esc(s.a)}</div>`}</div>`:'<div class="pc e"></div>';
+const cardBack=s=>s?`<div class="pc${printMode==='title'?' title-big':''}" style="${esc(themeStyle())};--tts:${titleFontSize(s)}mm"><i class="fr"></i>${printMode==='title'?`<div class="tt">${esc(s.t)}</div><div class="yr">${esc(s.y)}</div><div class="ar">${esc(s.a)}</div>`:`<div class="yr">${esc(s.y)}</div><div class="tt">${esc(s.t)}</div><div class="ar">${esc(s.a)}</div>`}</div>`:'<div class="pc e"></div>';
 function printDeck(n){
   const songs=parseList(decks[n]).filter(s=>s.y),COLS=3,PER=12;let h='';
   for(let i=0;i<songs.length;i+=PER){const ch=songs.slice(i,i+PER);
