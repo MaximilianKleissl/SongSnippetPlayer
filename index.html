@@ -12637,6 +12637,9 @@ $('decks').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;c
    bgi=Hintergrund (Farbe/Verlauf) ink=Textfarbe acc=Jahreszahl mut=Interpret ff=Schrift
    yw/ys=Gewicht/Stil der Jahreszahl fr=Rahmen frr=Rahmenradius orn=Ecksymbol (in '…') ornc=Symbolfarbe */
 const THEMES={
+  christmas:{name:'🎄 Weihnachten',
+    eco:{bgi:'#fff',ink:'#000',acc:'#8b1e24',mut:'#333',ff:"Georgia,'Times New Roman',serif",yw:800,fr:'.6mm double #8b1e24',frr:'2mm',orn:"'❄'",ornc:'#8b1e24'},
+    pro:{bgi:'linear-gradient(135deg,#f8f0df,#fff 55%,#e8f1e5)',ink:'#173d2a',acc:'#b3202e',mut:'#355c46',ff:"Georgia,'Times New Roman',serif",yw:800,fr:'1mm solid #b3202e',frr:'3mm',orn:"'🎄'",ornc:'#2f7d4b'}},
   wedding:{name:'💍 Hochzeit',
     eco:{bgi:'#fff',ink:'#000',acc:'#000',mut:'#333',ff:"Georgia,'Times New Roman',serif",yw:400,ys:'italic',fr:'.7mm double #000',orn:"'❦'"},
     pro:{bgi:'radial-gradient(circle at 50% 0%,#fff,#f4e7cd)',ink:'#3b2f22',acc:'#a9822f',mut:'#6b5a45',ff:"Georgia,'Times New Roman',serif",yw:400,ys:'italic',fr:'.7mm double #b08d57',orn:"'❦'",ornc:'#b08d57'}},
